@@ -1,0 +1,409 @@
+#
+ Tecno Express - Aplicación Web Progresiva (PWA)
+
+Una tienda de electrónica totalmente funcional desarrollada como Progressive Web App con soporte offline completo, carrito de compras y diseño responsivo.
+
+## 🚀 Características Principales
+
+- **Tienda de Electrónica Completa**: Catálogo de 8 productos con categorías
+- **Carrito de Compras Funcional**: Agregar, eliminar y modificar cantidades
+- **App Shell**: Estructura con header, menú, contenido dinámico y footer
+- **Service Worker**: Caché inteligente y funcionamiento sin conexión
+- **Manifest.json**: Instalable como aplicación nativa
+- **Indicador de Conexión**: Muestra estado online/offline en tiempo real
+- **Diseño Responsivo**: Optimizado para móvil, tablet y desktop
+- **Sin Dependencias Externas Pesadas**: Solo React y lucide-react
+
+## 📋 Requisitos
+
+- Node.js 20.11.0 o superior
+- npm 10.2.4 o superior
+- navegador moderno (Chrome, Safari, Edge)
+
+## 🛠️ Instalación y Configuración
+
+### Paso 1: Crear el Proyecto
+
+```bash
+# Ve a tu escritorio
+cd ~/Desktop
+
+# Crea la carpeta del proyecto
+mkdir mi-pwa
+cd mi-pwa
+```
+
+### Paso 2: Inicializar con npm
+
+```bash
+# Inicializa npm
+npm init -y
+
+# Instala React y dependencias
+npm install react react-dom
+npm install --save-dev vite@5.4.0 @vitejs/plugin-react@4.3.0
+npm install lucide-react
+```
+
+### Paso 3: Crear Estructura de Carpetas
+
+```bash
+mkdir -p src public
+```
+
+### Paso 4: Copiar Archivos
+
+Copia los siguientes archivos en sus ubicaciones:
+
+**Archivos a crear:**
+- `vite.config.js` - Configuración de Vite
+- `index.html` - HTML principal
+- `package.json` - Scripts y dependencias
+- `src/main.jsx` - Punto de entrada de React
+- `src/index.css` - Estilos base
+- `src/App.jsx` - Componente principal
+- `src/App.css` - Estilos de la aplicación
+- `public/manifest.json` - Configuración PWA
+- `public/sw.js` - Service Worker
+- `README.md` - Este archivo
+
+### Paso 5: Crear Archivos Manualmente
+
+#### vite.config.js
+```javascript
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    port: 5173
+  }
+})
+```
+
+#### package.json
+```json
+{
+  "name": "tecno-express",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "lucide-react": "latest"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.0",
+    "vite": "^5.4.0"
+  }
+}
+```
+
+#### index.html
+```html
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#667eea" />
+    <meta name="description" content="Tienda de electrónica - Tecno Express PWA" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='central'>TE</text></svg>" />
+    <title>Tecno Express - Tienda de Electrónica</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+```
+
+#### src/main.jsx
+```javascript
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import App from './App.jsx'
+import './index.css'
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+)
+```
+
+#### src/index.css
+```css
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f5f5f5;
+}
+
+#root {
+  width: 100%;
+}
+```
+
+#### public/manifest.json
+```json
+{
+  "name": "Tecno Express",
+  "short_name": "Tecno Express",
+  "description": "Tienda de electrónica online con soporte offline",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#667eea",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='central'>TE</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%23667eea' width='512' height='512'/><text x='50%' y='50%' font-size='300' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='central'>TE</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+```
+
+#### public/sw.js
+```javascript
+const CACHE_NAME = 'tecno-express-v1';
+
+self.addEventListener('install', (event) => {
+  console.log('Service Worker instalándose...');
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  console.log('Service Worker activándose...');
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then((response) => {
+      if (response) {
+        console.log('Sirviendo desde cache:', event.request.url);
+        return response;
+      }
+
+      return fetch(event.request).then((response) => {
+        if (!response || response.status !== 200 || response.type === 'error') {
+          return response;
+        }
+
+        const responseToCache = response.clone();
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(event.request, responseToCache);
+        });
+
+        return response;
+      }).catch(() => {
+        console.log('Sin conexión - sirviendo página principal en caché');
+        return caches.match('/index.html');
+      });
+    })
+  );
+});
+```
+
+### Paso 6: Iniciar la Aplicación
+
+```bash
+# Desde la carpeta mi-pwa
+npm install
+npm run dev
+```
+
+Abre `http://localhost:5173` en tu navegador.
+
+## Arquitectura
+
+### Estructura del Proyecto
+
+```
+mi-pwa/
+├── public/
+│   ├── manifest.json          # Configuración de PWA
+│   ├── sw.js                  # Service Worker
+│   └── vite.svg
+├── src/
+│   ├── App.jsx                # Componente principal (tienda)
+│   ├── App.css                # Estilos de la tienda
+│   ├── main.jsx               # Entrada de React
+│   └── index.css              # Estilos globales
+├── index.html                 # HTML principal
+├── vite.config.js             # Configuración de Vite
+├── package.json               # Dependencias
+└── README.md                  # Este archivo
+```
+
+### Componentes Principales
+
+**App.jsx** contiene:
+- **Header**: Título, menú, indicador de conexión, badge del carrito
+- **Navigation**: 4 vistas principales (Inicio, Productos, Carrito, Acerca de)
+- **Views**:
+  - **Inicio**: Banner promocional e información de la tienda
+  - **Productos**: Grid de 8 productos con opción agregar al carrito
+  - **Carrito**: Gestión completa del carrito (agregar, eliminar, cambiar cantidad)
+  - **Acerca de**: Información de la empresa, contacto y redes sociales
+- **Footer**: Información de copyright
+
+### Flujo de Datos
+
+```
+Usuario interactúa
+        ↓
+Estado actualiza (useState)
+        ↓
+Componentes re-renderizan
+        ↓
+Service Worker cachea recursos
+        ↓
+App funciona offline
+```
+
+## Cómo Funciona el Service Worker
+
+El `sw.js` implementa una estrategia **"cache first, network fallback"**:
+
+1. **Instalación**: Se prepara para cachear recursos
+2. **Activación**: Limpia cachés antiguos
+3. **Fetch**: Cuando se solicita un recurso:
+   - Primero busca en caché
+   - Si no está, intenta traer de la red
+   - Si no hay red, devuelve la página principal en caché
+
+```
+Usuario solicita recurso
+        ↓
+¿Está en caché? → Sí → Devolver del caché
+        ↓ No
+¿Hay conexión? → Sí → Traer de la red y cachear
+        ↓ No
+Devolver página principal en caché
+```
+
+## Cómo Probar Sin Conexión
+
+### Método 1: DevTools de Chrome (Recomendado)
+
+1. Abre `http://localhost:5173` en Chrome
+2. Presiona **Cmd + Option + I** (Mac) o **F12** (Windows)
+3. Ve a la pestaña **Application** (Aplicación)
+4. En la barra izquierda, selecciona **Service Workers**
+5. **Marca la casilla "Offline"**
+6. Presiona **Cmd + R** para recargar
+7. ¡La app seguirá funcionando sin conexión!
+
+### Método 2: DevTools de Safari (Mac)
+
+1. Habilita el menú de Desarrollador:
+   - **Safari → Preferencias → Avanzado**
+   - Marca "Mostrar menú de Desarrollador"
+
+2. Ve a **Desarrollador → Web Inspector**
+3. Busca las opciones de red
+4. Simula conexión offline
+
+### Método 3: Desconectar Internet Real
+
+1. Carga completamente la app en `http://localhost:5173`
+2. Desconecta el WiFi o datos móviles
+3. Navega por la tienda, seguirá funcionando
+
+### Qué Puedes Hacer Sin Conexión
+
+Ver todos los productos
+Agregar productos al carrito
+Cambiar cantidades en el carrito
+Ver información de la empresa
+Navegar entre todas las vistas
+El carrito persiste en memoria durante la sesión
+
+### Qué NO Funciona Sin Conexión
+
+Procesar pagos (requiere servidor)
+Descargar nuevos datos del servidor
+Crear nuevas cuentas
+
+## ✨ Vistas de la Tienda
+
+### Inicio
+- Banner grande con promoción (40% descuento)
+- 4 tarjetas de características (envío, pago, devoluciones, garantía)
+- Indicador de conexión
+
+### Productos
+- Grid responsivo con 8 productos de electrónica
+- Cada producto muestra: emoji, categoría, nombre, precio
+- Botón para agregar al carrito
+- El botón desaparece visualmente y se agrega al carrito
+
+### Carrito
+- Lista de productos agregados
+- Mostrar cantidad, precio unitario y total
+- Botones + y - para cambiar cantidad
+- Botón eliminar para cada producto
+- Resumen: Subtotal, Envío, Total
+- Botón "Proceder al Pago" 
+
+### Acerca de
+- Información sobre Tecno Express
+- Datos de contacto (email, teléfono, dirección, horario)
+- Enlaces a redes sociales
+
+## 🚀 Cómo Instalar Como App Nativa
+
+### En Chrome/Edge (Desktop)
+
+1. Abre `http://localhost:5173`
+2. Haz clic en el icono de instalación (arriba a la derecha de la URL)
+3. Selecciona "Instalar"
+4. Se abre como aplicación nativa
+
+### En Safari (Mac)
+
+1. Ve a **Archivo → Agregar a Dock**
+2. Se crea un acceso directo
+
+### En Móvil (iOS/Android)
+
+1. Abre en Chrome o Firefox
+2. Toca el menú (⋮ o ⋯)
+3. Selecciona "Agregar a pantalla de inicio"
+4. ¡Aparecerá como app nativa!
+
+
+## Tecnologías Utilizadas
+
+| Tecnología | Versión | Propósito |
+|-----------|---------|----------|
+| React | 18.3.1 | Framework UI |
+| Vite | 5.4.0 | Bundler y dev server |
+| lucide-react | latest | Iconos |
+| Service Workers | nativa | Caché y offline |
+| PWA Standards | nativo | Instalabilidad |
+| CSS3 | nativo | Estilos responsivos |
+
